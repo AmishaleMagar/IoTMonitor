@@ -8,8 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\" />
-    <Folder Include="Algorithms\" />
     <Folder Include="Logging\" />
     <Folder Include="Data\" />
     <Folder Include="UI\" />
