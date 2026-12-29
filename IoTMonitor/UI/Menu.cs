@@ -57,12 +57,27 @@ public class Menu
         switch (choice)
         {
             case "1":
-                _manager.Add(DeviceFactory.Create(Ask("Type (router/switch/sensor)"),
-                    Ask("Unique ID"), Ask("Name"), Ask("IP address")));
+                var type = Ask("Type (router/switch/sensor)");
+                var newId = Ask("Unique ID");
+                _manager.CheckId(newId);     // stops here if the ID is taken
+                var name = Ask("Name");
+                _manager.CheckName(name);    // stops here if the name is taken
+                var ip = Ask("IP address");
+                _manager.Add(DeviceFactory.Create(type, newId, name, ip));
                 Save();
                 break;
             case "2":
-                _manager.Update(Ask("ID"), Ask("New name"), Ask("New IP"));
+                // Find the device first, so we can keep the value not being edited.
+                var device = _manager.Get(Ask("ID"));
+                var field = Ask("Edit what? (1 Name, 2 IP)").ToLower();
+
+                if (field == "1" || field == "name")
+                    _manager.Update(device.Id, Ask("New name"), device.IpAddress);
+                else if (field == "2" || field == "ip")
+                    _manager.Update(device.Id, device.Name, Ask("New IP"));
+                else
+                    throw new ArgumentException("Enter 1 (name) or 2 (IP).");
+
                 Save();
                 break;
             case "3":
@@ -108,6 +123,7 @@ public class Menu
         }
     }
     private void Save() { _repo.Save(_manager.Devices); Console.WriteLine("Saved."); }
+
     private static void Show(IEnumerable<Device> devices)
     {
         if (!devices.Any()) Console.WriteLine("No devices.");
