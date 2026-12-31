@@ -58,12 +58,49 @@ public class Menu
         {
             case "1":
                 var type = Ask("Type (router/switch/sensor)");
-                var newId = Ask("Unique ID");
-                _manager.CheckId(newId);     // stops here if the ID is taken
-                var name = Ask("Name");
-                _manager.CheckName(name);    // stops here if the name is taken
+
+                string newId;
+
+                // Keep asking until the user enters a unique ID.
+                while (true)
+                {
+                    newId = Ask("Unique ID");
+
+                    try
+                    {
+                        _manager.CheckId(newId);
+                        break; // ID is valid, exit the loop.
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        Console.WriteLine($"Error: {ex.Message}");
+                        Console.WriteLine("Please enter another ID.");
+                    }
+                }
+
+                string name;
+
+                // Keep asking until the user enters a unique name.
+                while (true)
+                {
+                    name = Ask("Name");
+
+                    try
+                    {
+                        _manager.CheckName(name);
+                        break; // Name is valid, exit the loop.
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        Console.WriteLine($"Error: {ex.Message}");
+                        Console.WriteLine("Please enter another name.");
+                    }
+                }
+
                 var ip = Ask("IP address");
+
                 _manager.Add(DeviceFactory.Create(type, newId, name, ip));
+
                 Save();
                 break;
             case "2":
